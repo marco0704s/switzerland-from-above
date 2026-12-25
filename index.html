@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Switzerland from above</title>
-<meta name="claude:search" content="A geography guessing game like GeoGuessr with aerial photos. The player sees a place in Switzerland from above, looks around in the photo, takes clues, pins it on a detailed map with town names and scores points by distance over five places, new every day. Calm stone look, photo beside the map, and a result to copy and share.">
+<meta name="claude:search" content="A geography guessing game like GeoGuessr with aerial photos. The player sees a place in Switzerland from above, looks around in the photo, takes clues, pins it on a detailed map with town names and scores points by distance over five places, new every day. Calm stone look, full-screen photo with a small map in the corner that grows on hover, and a result to copy and share.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,22 +14,47 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-  display:grid;grid-template-rows:auto minmax(0,1fr);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,p{margin:0}
 [hidden]{display:none!important}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px 12px}
-h1,#status{white-space:nowrap}
-h1{font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
-#status{color:var(--muted);font-variant-numeric:tabular-nums}
-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:0 20px 20px;min-height:0}
-section{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0}
-main.done{grid-template-columns:minmax(0,1fr) minmax(280px,.6fr)}
-main.done #left{display:none}
+/* The photo fills the screen. Everything else floats on top of it. */
+main{position:fixed;inset:0;overflow:hidden}
+header,.panel{background:var(--bg);border-radius:16px;box-shadow:0 2px 12px #0004}
+header{position:absolute;z-index:4;left:14px;top:14px;padding:9px 16px 10px;pointer-events:none}
+h1{font-size:1.05rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+#status{color:var(--muted);font-size:.95rem;line-height:1.3;font-variant-numeric:tabular-nums}
+#left,#left .view{position:absolute;inset:0}
+#left .panel{position:absolute;left:14px;bottom:44px;max-width:min(440px,calc(100% - 370px))}
+#left small{left:138px;right:auto;bottom:10px;border-radius:6px}
+
+/* The map waits in the corner and grows when you point at it (game.js sets "open") */
+#right{position:absolute;z-index:3;right:14px;bottom:14px;width:320px;height:266px;display:flex;flex-direction:column;gap:8px;
+  transition:width .2s ease-out,height .2s ease-out}
+#right.open{width:min(62vw,820px);height:min(74vh,680px)}
+#right .view{flex:1;border-radius:14px;box-shadow:0 2px 14px #0006}
+#right:not(.open) .zoom,#right:not(.open) .scale,#right.open #open,#right:not(.touch) #shut{display:none}
+#open{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;padding:0;background:none}
+#shut{position:absolute;left:12px;top:12px;width:44px;height:44px;min-height:0;padding:0;border-radius:12px;background:#fff;color:#1a1a18;font-size:24px;line-height:1;box-shadow:0 1px 5px #0004}
+#right #panel{display:block;padding:0;min-height:0;background:none;box-shadow:none}
+#right #text{display:none}
+#right #go{width:100%;box-shadow:0 2px 12px #0004}
+#right #go:disabled{opacity:1;background:var(--bg);color:var(--muted)}
+
+/* After a guess the map takes the whole screen, with the result in front */
+.answer #right,.done #right{inset:0;width:auto;height:auto;transition:none}
+.answer #right .view,.done #right .view{border-radius:0;box-shadow:none}
+.answer #right .zoom,.done #right .zoom{display:grid}
+.answer #right .scale,.done #right .scale{display:block}
+.answer #open,.done #open,.answer #right #shut,.done #right #shut{display:none}
+.answer #right #panel{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;width:max-content;max-width:min(620px,calc(100% - 28px));padding:14px 16px 14px 20px;background:var(--bg);box-shadow:0 2px 14px #0005}
+.answer #right #text{display:block}
+.answer #right #go{width:auto;box-shadow:none}
+.done #left{display:none}
+.done #right{right:min(480px,42vw)}
 
 /* The photo and the map work the same way: drag, scroll or pinch, + and - */
-.view{position:relative;border-radius:18px;overflow:hidden;background:var(--line)}
-.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;border-radius:18px;outline:none}
+.view{position:relative;overflow:hidden;background:var(--line)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
 .view canvas:active{cursor:grabbing}
 #map{cursor:crosshair;background:#eceae4}
 .view canvas.keys:focus{box-shadow:inset 0 0 0 3px #c2452d}
@@ -40,7 +65,7 @@ main.done #left{display:none}
 .view .scale::after{content:"";display:block;height:5px;border:solid #1a1a18;border-width:0 2px 2px}
 .view small{position:absolute;right:0;bottom:0;padding:2px 9px;font-size:13px;background:#fffd;color:#1a1a18;border-top-left-radius:8px;pointer-events:none}
 
-.panel{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:80px}
+.panel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 14px 12px 18px}
 .panel b{display:block;font-weight:600;font-size:1.1rem;line-height:1.25}
 .panel span{color:var(--muted);font-size:1rem;line-height:1.35;display:block}
 button{font:inherit;font-weight:500;border:0;border-radius:99px;min-height:46px;padding:0 22px;cursor:pointer;background:var(--ink);color:var(--bg);white-space:nowrap;flex:none}
@@ -48,7 +73,8 @@ button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:2px solid var(--true);outline-offset:2px}
 #clue,#other{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted)}
 
-#end{display:block;align-self:center;max-width:460px;overflow:auto;max-height:100%}
+#end{position:absolute;right:0;top:0;bottom:0;width:min(480px,42vw);padding:32px;overflow:auto;display:flex;flex-direction:column}
+#end::before,#end::after{content:"";margin:auto}
 #end h2{font-size:clamp(44px,7vw,76px);font-weight:500;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
 #end>p{color:var(--muted);margin-top:8px}
 #next{padding-top:12px}
@@ -62,29 +88,34 @@ button:focus-visible{outline:2px solid var(--true);outline-offset:2px}
 #end .buttons{display:flex;gap:10px;flex-wrap:wrap}
 
 @media(max-width:760px){
-  header{padding:10px 16px 8px}
-  main{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:0 16px 10px}
-  .view,.view canvas{border-radius:14px}
-  section{gap:4px}
-  .panel{min-height:64px;gap:12px}
-  .panel b{font-size:1.05rem}
+  header{left:10px;top:10px;padding:7px 13px 8px}
+  h1{font-size:1rem}
+  #status{font-size:.9rem}
+  #left .panel{left:10px;bottom:42px;max-width:calc(100% - 160px);display:block;padding:10px 13px 12px}
+  #left .panel button{margin-top:9px;min-height:44px;padding:0 16px}
+  .panel b{font-size:1rem}
   .panel span{font-size:.92rem;line-height:1.3}
-  button{padding:0 18px}
-  main.done{display:block;overflow:auto}
-  main.done #right{height:300px;margin-bottom:16px}
-  #end{max-width:none;max-height:none;overflow:visible}
+  #right{right:10px;bottom:42px;width:130px;height:130px}
+  main:not(.answer):not(.done) #right.pinned:not(.open){height:182px}
+  #right:not(.open):not(.pinned) #panel{display:none}
+  #right.open{width:calc(100% - 20px);height:min(62%,500px);bottom:10px}
+  main.answer #right{inset:0;width:auto;height:auto}
+  .answer #right #panel{width:calc(100% - 20px);gap:12px;padding:12px 12px 12px 16px}
+  main.done{overflow:auto}
+  .done #right{position:relative;inset:auto;width:100%;height:42vh}
+  #end{position:static;width:auto;padding:20px 16px 28px;display:block}
 }
 </style>
 </head>
 <body>
-<header><h1>Switzerland from above</h1><div id="status">Loading…</div></header>
 <main id="game">
+  <header><h1>Switzerland from above</h1><div id="status">Loading…</div></header>
   <section id="left">
     <div class="view"><canvas id="photo" tabindex="0" role="img" aria-label="Aerial photo of the place to guess. Drag to look around, plus and minus to zoom."></canvas></div>
     <div class="panel"><p id="hint" aria-live="polite"></p><button id="clue"></button></div>
   </section>
   <section id="right">
-    <div class="view"><canvas id="map" tabindex="0" role="application" aria-label="Map of Switzerland. Tap to place your pin. With the keyboard, move the map with the arrow keys, zoom with plus and minus, and press space to put the pin in the middle."></canvas></div>
+    <div class="view"><canvas id="map" tabindex="0" role="application" aria-label="Map of Switzerland. Tap to place your pin. With the keyboard, move the map with the arrow keys, zoom with plus and minus, and press space to put the pin in the middle."></canvas><button id="open" aria-label="Open the map"></button><button id="shut" aria-label="Close the map">×</button></div>
     <div class="panel" id="panel"><p id="text" aria-live="polite"></p><button id="go"></button></div>
   </section>
   <section id="end" hidden>
@@ -96,8 +127,8 @@ button:focus-visible{outline:2px solid var(--true);outline-offset:2px}
 </main>
 
 <script src="map.js"></script>
-<script src="drawmap.js"></script>
-<script src="viewer.js"></script>
-<script src="game.js"></script>
+<script src="drawmap.js?v=2"></script>
+<script src="viewer.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ class Viewer {
     this.onTap = null;
     this.addControls();
     this.listen();
-    new ResizeObserver(() => this.move(this.east, this.north, this.scale)).observe(canvas);
+    new ResizeObserver(() => this.resized()).observe(canvas);
   }
 
   /* levels: [{metres, tile, west, north, columns, rows, url(column, row)}], bounds: {west, east, south, north} */
@@ -34,10 +34,18 @@ class Viewer {
     const all = [(b.east - b.west) / width, (b.north - b.south) / height];
     const widest = this.fill ? Math.min(...all) : Math.max(...all);
     this.scale = Math.min(widest, Math.max(this.closest, scale));
+    this.width = width;
+    this.showsAll = this.scale === widest;
     const keep = (value, low, high, half) => high - low <= half * 2 ? (low + high) / 2 : Math.min(high - half, Math.max(low + half, value));
     this.east = keep(east, b.west, b.east, width * this.scale / 2);
     this.north = keep(north, b.south, b.north, height * this.scale / 2);
     this.draw();
+  }
+
+  /* A view that changes size keeps showing the same area, if keepArea is set. */
+  resized() {
+    const scale = !this.keepArea ? this.scale : this.showsAll ? Infinity : this.scale * this.width / this.size.width;
+    this.move(this.east, this.north, scale);
   }
 
   /* Glide to a new view. */
@@ -54,11 +62,11 @@ class Viewer {
     this.gliding = requestAnimationFrame(step);
   }
 
-  /* Show all these points at once. */
-  fit(points, time) {
-    const e = points.map(p => p.east), n = points.map(p => p.north), {width, height} = this.size;
+  /* Show all these points at once. "covered" is how many pixels at the bottom are hidden by something else. */
+  fit(points, time, covered = 0) {
+    const e = points.map(p => p.east), n = points.map(p => p.north), {width} = this.size, height = this.size.height - covered;
     const scale = Math.max((Math.max(...e) - Math.min(...e)) / (width * 0.6), (Math.max(...n) - Math.min(...n)) / (height * 0.6), 40);
-    this.glide((Math.max(...e) + Math.min(...e)) / 2, (Math.max(...n) + Math.min(...n)) / 2, scale, time);
+    this.glide((Math.max(...e) + Math.min(...e)) / 2, (Math.max(...n) + Math.min(...n)) / 2 - covered / 2 * scale, scale, time);
   }
 
   /* Zoom while the spot under the pointer stays where it is. */

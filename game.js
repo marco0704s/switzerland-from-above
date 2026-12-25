@@ -32,14 +32,16 @@ async function openDay(which) {
   day = which;
   s = read(day) || fresh();
   show(); start();
-  if (answer()) map.fit([answer().guess, PLACES[s.round]], 0);
+  if (answer()) showAnswer(0);
 }
 
 /* ---------- The map ---------- */
 const map = new Viewer($('map'));
 map.background = drawMap;
+map.keepArea = true;
 map.load([], MAP, 4);
 const wholeCountry = () => map.move((MAP.west + MAP.east) / 2, (MAP.south + MAP.north) / 2, 9999);
+const showAnswer = time => map.fit([answer().guess, PLACES[s.round]], time, $('panel').offsetHeight + 34);
 map.onTap = spot => { if (!over() && !answer()) { s.pin = spot; save(); show() } };
 map.marks = (pen, view) => {
   const results = over() ? s.results : answer() ? [answer()] : [];
@@ -57,6 +59,24 @@ map.marks = (pen, view) => {
   }
   if (!results.length && s.pin) dot(s.pin, '#1a1a18');
 };
+
+/* The map is small until you point at it. On a touch screen you tap it to open it,
+   and tap the photo or the cross to close it. */
+const corner = $('right');
+let closing;
+const open = (yes, touch = false) => {
+  clearTimeout(closing);
+  corner.classList.toggle('open', yes);
+  corner.classList.toggle('touch', yes && touch);
+};
+for (const event of ['pointerenter', 'pointermove'])    // move too: the corner can shrink with the mouse still inside it
+  corner.addEventListener(event, e => { if (e.pointerType !== 'touch') open(true) });
+corner.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { clearTimeout(closing); closing = setTimeout(open, 350, false) } });
+corner.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) open(true) });
+corner.addEventListener('focusout', e => { if (!corner.contains(e.relatedTarget) && !corner.matches(':hover')) open(false) });
+$('open').onclick = () => open(true, true);
+$('shut').onclick = () => open(false);
+$('photo').addEventListener('pointerdown', () => open(false));
 
 /* ---------- The photo ---------- */
 const photo = new Viewer($('photo'));
@@ -89,7 +109,7 @@ $('go').onclick = () => {
   else {
     const place = PLACES[s.round], d = distance(s.pin, place);
     s.results.push({place: s.round, guess: s.pin, km: d, points: points(d, s.clues)});
-    save(); show(); map.fit([s.pin, place], 700);
+    save(); show(); showAnswer(700);
   }
 };
 $('other').onclick = () => openDay(before() || days.at(-1)).catch(failed);
@@ -102,6 +122,7 @@ $('copy').onclick = async () => {
 
 /* Begin a round (or the final screen) with fresh views. */
 function start() {
+  open(false);
   wholeCountry();
   if (over()) return;
   const place = PLACES[s.round];
@@ -115,6 +136,9 @@ const say = (box, title, note) => {
 };
 function show() {
   $('game').classList.toggle('done', over());
+  $('game').classList.toggle('answer', !over() && !!answer());
+  $('left').inert = over() || !!answer();
+  corner.classList.toggle('pinned', !!s.pin);
   $('end').hidden = !over(); $('panel').hidden = over();
   if (over()) {
     $('status').textContent = nice(day);
@@ -135,10 +159,9 @@ function show() {
     $('clue').textContent = `Clue (−${CLUE_COST})`;
     say($('hint'), r ? '' : `Worth up to ${worth(s.clues).toLocaleString('en')} points`, s.clues ? clues(place).slice(0, s.clues).join(' ') : 'Drag and zoom to look around.');
     $('go').disabled = !r && !s.pin;
-    $('go').textContent = !r ? 'Guess' : s.round + 1 < PLACES.length ? 'Next place' : 'See result';
+    $('go').textContent = !r ? (s.pin ? 'Guess' : 'Place your pin on the map') : s.round + 1 < PLACES.length ? 'Next place' : 'See result';
     if (r) say($('text'), place.name, `${km(r.km)} away, ${r.points} points. ${place.fact}`);
-    else if (s.pin) say($('text'), 'Happy with that?', 'Tap again to move your pin.');
-    else say($('text'), 'Where is this?', 'Tap the map to place your pin.');
+    else $('text').replaceChildren();
   }
   map.draw();
 }
