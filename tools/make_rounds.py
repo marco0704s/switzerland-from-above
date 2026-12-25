@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).parent.parent
 FIRST_DAY = date(2026, 12, 25)
-SIZES = {0.5: 3072, 2: 3072, 5: 2048, 20: 2048}    # metres per pixel: width of the photo in pixels
+SIZES = {2: 3072, 5: 2048, 20: 2048}    # metres per pixel: width of the photo in pixels (closer views come straight from swisstopo)
 ORDER = ["city", "lake", "town", "pass", "mountain village"]
 
 

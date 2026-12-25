@@ -7,7 +7,7 @@ Everyone gets the same five places, and new ones come at midnight.
 
 How it works:
 
-- `tools/make_rounds.py` picks each day's places and downloads their photos. GitHub runs it every night (`.github/workflows/daily.yml`).
+- `tools/make_rounds.py` picks each day's places and downloads their photos. Close-up views load straight from swisstopo while you play. GitHub runs it every night (`.github/workflows/daily.yml`).
 - `pool.json` holds the 687 places it picks from: cities, towns, mountain villages, lakes and passes. `tools/make_pool.py` made it from swisstopo's data.
 - `game.js` has the rules, clues and points. `viewer.js` does the dragging and zooming, and `drawmap.js` draws the map.
 - `map.js` holds the shapes and names on the map, made by `tools/get_map.py`.

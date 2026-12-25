@@ -18,7 +18,7 @@ class Viewer {
     new ResizeObserver(() => this.resized()).observe(canvas);
   }
 
-  /* levels: [{metres, tile, west, north, columns, rows, url(column, row)}], bounds: {west, east, south, north} */
+  /* levels: [{metres, tile, west, north, columns, rows, always, url(column, row)}], bounds: {west, east, south, north} */
   load(levels, bounds, closest) {
     this.levels = [...levels].sort((a, b) => b.metres - a.metres);
     this.bounds = bounds;
@@ -100,10 +100,11 @@ class Viewer {
     }
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
     pen.clearRect(0, 0, width, height);
+    pen.imageSmoothingQuality = 'high';
     this.background(pen, this);
     /* Draw the rough levels first, so there is always something to see while the sharp one loads. */
     const best = Math.max(0, this.levels.findIndex((level, i) => level.metres <= this.scale * this.detail || i === this.levels.length - 1));
-    this.levels.slice(0, best + 1).forEach((level, i) => this.paintLevel(level, i === best || i === 0));
+    this.levels.slice(0, best + 1).forEach((level, i) => this.paintLevel(level, i === best || level.always));
     this.marks(pen, this);
     this.showScale();
   }

@@ -2,7 +2,8 @@
 {
 const $ = id => document.getElementById(id);
 const CLUE_COST = 100;
-const PHOTO_SIZES = {0.5: 3072, 2: 3072, 5: 2048, 20: 2048};    // metres per pixel: photo width in pixels (see tools/get_photos.py)
+const PHOTO_SIZES = {2: 3072, 5: 2048, 20: 2048};    // metres per pixel: photo width in pixels (see tools/make_rounds.py)
+const CLOSE_UP = {1: 25, 0.5: 26, 0.25: 27, 0.1: 28};    // metres per pixel: swisstopo's number for that zoom level
 const km = d => d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d)} km`;
 
 /* ---------- Scoring: full points within 1 km, then fewer the further away ---------- */
@@ -80,16 +81,23 @@ $('photo').addEventListener('pointerdown', () => open(false));
 
 /* ---------- The photo ---------- */
 const photo = new Viewer($('photo'));
-photo.detail = 1.3; photo.fill = true;    // never show anything beyond the edge of the photo
+photo.detail = 1.3 / (window.devicePixelRatio || 1);    // sharp screens need finer pictures
+photo.fill = true;    // never show anything beyond the edge of the photo
 function loadPhoto(place, wide) {
   const number = PLACES.indexOf(place) + 1;
   const square = metres => { const half = PHOTO_SIZES[metres] * metres / 2;
     return {west: place.east - half, east: place.east + half, south: place.north - half, north: place.north + half} };
   const levels = Object.keys(PHOTO_SIZES).map(Number).filter(m => wide || m < 20);
-  photo.load(levels.map(metres => ({
+  const rough = levels.map(metres => ({
     metres, tile: PHOTO_SIZES[metres], columns: 1, rows: 1, ...square(metres),
-    url: () => `rounds/${day}/${number}-${metres}.webp`,
-  })), square(wide ? 20 : 5), 0.4);
+    always: true, url: () => `rounds/${day}/${number}-${metres}.webp`,
+  }));
+  /* Close up, the picture comes straight from swisstopo in small tiles, down to 10 cm per pixel. */
+  const sharp = Object.entries(CLOSE_UP).map(([metres, zoom]) => ({
+    metres: Number(metres), tile: 256, west: 2420000, north: 1350000, columns: Infinity, rows: Infinity,
+    url: (column, row) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/2056/${zoom}/${column}/${row}.jpeg`,
+  }));
+  photo.load([...rough, ...sharp], square(wide ? 20 : 5), 0.15);
 }
 
 /* ---------- Clues ---------- */
@@ -126,6 +134,7 @@ function start() {
   wholeCountry();
   if (over()) return;
   const place = PLACES[s.round];
+  photo.images.clear();
   loadPhoto(place, s.clues > 2);
   photo.move(place.east, place.north, place.start);
 }
