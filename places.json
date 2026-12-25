@@ -1,0 +1,17 @@
+[
+ {"id": "rheinfall", "name": "Rhine Falls", "east": 2688350, "north": 1281450, "fact": "The Rhine drops 23 metres here, just below Schaffhausen.", "height": 370, "language": "German"},
+ {"id": "tremola", "name": "Tremola, Gotthard Pass", "east": 2686700, "north": 1155600, "fact": "The old road from Airolo up to the pass takes 24 hairpin bends.", "height": 1900, "language": "Italian"},
+ {"id": "chauxdefonds", "name": "La Chaux-de-Fonds", "east": 2553500, "north": 1217000, "fact": "The town was rebuilt on a grid after a fire in 1794. It gave the watchmakers good light.", "height": 1000, "language": "French"},
+ {"id": "rapperswil", "name": "Rapperswil causeway", "east": 2704000, "north": 1231000, "fact": "The Seedamm takes road and rail across Lake Zurich, with a wooden footbridge beside it.", "height": 405, "language": "German"},
+ {"id": "caumasee", "name": "Caumasee, Flims", "east": 2741650, "north": 1187180, "fact": "Underground springs feed this lake, which lies on the debris of a prehistoric rockslide.", "height": 1000, "language": "German"},
+ {"id": "thun", "name": "Thun", "east": 2614600, "north": 1178700, "fact": "The Aare flows through the old town just after leaving Lake Thun.", "height": 570, "language": "German"},
+ {"id": "bellinzona", "name": "Bellinzona", "east": 2722500, "north": 1117000, "fact": "Three medieval castles guard the valley here. They are a UNESCO World Heritage site.", "height": 230, "language": "Italian"},
+ {"id": "murten", "name": "Murten", "east": 2575600, "north": 1197600, "fact": "The old town by the lake still has its medieval ring wall.", "height": 450, "language": "German"},
+ {"id": "sion", "name": "Sion", "east": 2594400, "north": 1120400, "fact": "Two hills rise from the valley floor, one with a castle ruin and one with a fortified church.", "height": 560, "language": "French"},
+ {"id": "stmoritz", "name": "St. Moritz", "east": 2784400, "north": 1152200, "fact": "The lake freezes in winter, and horse races are held on the ice.", "height": 1770, "language": "German"},
+ {"id": "steinamrhein", "name": "Stein am Rhein", "east": 2706700, "north": 1279700, "fact": "The Rhine leaves Lake Constance here, at the end of the Untersee.", "height": 400, "language": "German"},
+ {"id": "grimsel", "name": "Grimsel Lake", "east": 2668500, "north": 1158200, "fact": "This dammed lake by the Grimsel Pass stores water for hydropower.", "height": 1960, "language": "German"},
+ {"id": "verzasca", "name": "Verzasca Dam", "east": 2708900, "north": 1117200, "fact": "James Bond jumps off this dam at the start of GoldenEye.", "height": 470, "language": "Italian"},
+ {"id": "interlaken", "name": "Interlaken", "east": 2632000, "north": 1170900, "fact": "The town lies between Lake Thun and Lake Brienz.", "height": 570, "language": "German"},
+ {"id": "luzern", "name": "Lucerne", "east": 2666100, "north": 1211600, "fact": "The wooden Chapel Bridge crosses the Reuss where it leaves Lake Lucerne.", "height": 430, "language": "German"}
+]
