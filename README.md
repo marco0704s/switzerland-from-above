@@ -1,4 +1,4 @@
-# Switzerland from above
+# TopoGuessr
 
 A daily guessing game: explore five aerial photos of places in Switzerland and pin them on the map.
 Play it: https://marco0704s.github.io/switzerland-from-above/

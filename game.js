@@ -41,7 +41,10 @@ const map = new Viewer($('map'));
 map.background = drawMap;
 map.keepArea = true;
 map.load([], MAP, 4);
-const wholeCountry = () => map.move((MAP.west + MAP.east) / 2, (MAP.south + MAP.north) / 2, 9999);
+const wholeCountry = () => {
+  cancelAnimationFrame(map.gliding);
+  map.move((MAP.west + MAP.east) / 2, (MAP.south + MAP.north) / 2, 9999);
+};
 const showAnswer = time => map.fit([answer().guess, PLACES[s.round]], time, $('panel').offsetHeight + 34);
 map.onTap = spot => { if (!over() && !answer()) { s.pin = spot; save(); show() } };
 map.marks = (pen, view) => {
@@ -74,7 +77,7 @@ for (const event of ['pointerenter', 'pointermove'])    // move too: the corner 
   corner.addEventListener(event, e => { if (e.pointerType !== 'touch') open(true) });
 corner.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { clearTimeout(closing); closing = setTimeout(open, 350, false) } });
 corner.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) open(true) });
-corner.addEventListener('focusout', e => { if (!corner.contains(e.relatedTarget) && !corner.matches(':hover')) open(false) });
+corner.addEventListener('focusout', e => { if (e.relatedTarget && !corner.contains(e.relatedTarget) && !corner.matches(':hover')) open(false) });
 $('open').onclick = () => open(true, true);
 $('shut').onclick = () => open(false);
 $('photo').addEventListener('pointerdown', () => open(false));
@@ -123,7 +126,7 @@ $('go').onclick = () => {
 $('other').onclick = () => openDay(before() || days.at(-1)).catch(failed);
 $('copy').onclick = async () => {
   const square = p => p >= 800 ? '🟩' : p >= 500 ? '🟨' : p >= 200 ? '🟧' : '⬜';
-  const text = `Switzerland from above, ${nice(day)}: ${total().toLocaleString('en')} / 5,000\n${s.results.map(r => square(r.points)).join('')}\nhttps://marco0704s.github.io/switzerland-from-above/`;
+  const text = `TopoGuessr, ${nice(day)}: ${total().toLocaleString('en')} / 5,000\n${s.results.map(r => square(r.points)).join('')}\nhttps://marco0704s.github.io/switzerland-from-above/`;
   try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied' } catch { $('copy').textContent = 'Copying was blocked' }
   setTimeout(() => $('copy').textContent = 'Copy result', 1800);
 };
@@ -135,6 +138,7 @@ function start() {
   if (over()) return;
   const place = PLACES[s.round];
   photo.images.clear();
+  cancelAnimationFrame(photo.gliding);
   loadPhoto(place, s.clues > 2);
   photo.move(place.east, place.north, place.start);
 }

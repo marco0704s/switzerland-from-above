@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Switzerland from above</title>
+<title>TopoGuessr</title>
 <meta name="claude:search" content="A geography guessing game like GeoGuessr with aerial photos. The player sees a place in Switzerland from above, looks around in the photo, takes clues, pins it on a detailed map with town names and scores points by distance over five places, new every day. Calm stone look, full-screen photo with a small map in the corner that grows on hover, and a result to copy and share.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid var(--true);outline-offset:2px}
 </head>
 <body>
 <main id="game">
-  <header><h1>Switzerland from above</h1><div id="status">Loading…</div></header>
+  <header><h1>TopoGuessr</h1><div id="status">Loading…</div></header>
   <section id="left">
     <div class="view"><canvas id="photo" tabindex="0" role="img" aria-label="Aerial photo of the place to guess. Drag to look around, plus and minus to zoom."></canvas></div>
     <div class="panel"><p id="hint" aria-live="polite"></p><button id="clue"></button></div>
@@ -127,8 +127,8 @@ button:focus-visible{outline:2px solid var(--true);outline-offset:2px}
 </main>
 
 <script src="map.js"></script>
-<script src="drawmap.js?v=3"></script>
-<script src="viewer.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="drawmap.js?v=4"></script>
+<script src="viewer.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
